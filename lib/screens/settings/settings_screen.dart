@@ -1,3 +1,6 @@
+
+
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -302,7 +305,7 @@ class SettingsScreen extends StatelessWidget {
                 ? AppColors.warning.withValues(alpha: 0.15)
                 : AppColors.warning.withValues(alpha: 0.1),
             iconColor: AppColors.warning,
-            title: 'IoT Incubator',
+            title: 'Smart Hatchery',
             subtitle: 'Smart egg incubation monitor',
           ),
         ],

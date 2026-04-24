@@ -4,10 +4,32 @@ class AppColors {
   AppColors._();
 
   // ── Primary Palette ──
-  static const Color primary = Color(0xFF0D47A1);
+  //static const Color primary = Color(0xFF0D47A1);
+  static const Color primary = Color(0xFF10B981);
   static const Color primaryDarkVariant = Color(0xFF0A3470);
+  static const Color primaryAmber = Color.fromARGB(255, 228, 172, 6);
   static const Color primaryLight = Color(0xFF1565C0);
   static const Color primaryDark = Color(0xFF0A3470);
+
+
+
+
+
+  //---primary2 palette
+  static const Color primaryColor2 = Color(0xFF2E7D32); // from  Color(0xFF2E7D32);
+  static const Color brandColor = Color(0xFF10B981); // the main primary color for the brand
+  static const Color eggAccent = Color(0xFFFFE082);
+  static const Color primaryDark2 = Color(0xFF1B5E20);
+  static const Color primaryLight2 = Color(0xFF66BB6A);
+
+
+//CTA Button Colors
+static const Color ctaColor = Color(0xFFF9A825);
+static const Color ctaDark = Color(0xFFF57F17);
+  static const Color ctaAmber = Color(0xFFF5A623);
+static const Color ctaLight = Color(0xFFFFD54F);
+
+
 
   // ── Accent / Secondary ──
   static const Color accent = Color(0xFF00BCD4);
@@ -38,11 +60,20 @@ class AppColors {
   static const Color success = Color(0xFF10B981);
   static const Color warning = Color(0xFFF59E0B);
   static const Color danger = Color(0xFFEF4444);
-  static const Color info = Color(0xFF3B82F6);
+  //static const Color info = Color(0xFF3B82F6);
+  static const Color info = Color(0xFF2E7D32);
 
   // ── Gradients ──
-  static const LinearGradient primaryGradient = LinearGradient(
-    colors: [Color(0xFF0D47A1), Color(0xFF1976D2)],
+  // static const LinearGradient primaryGradient = LinearGradient(
+  //   colors: [Color(0xFF0D47A1), Color(0xFF1976D2)],
+  //   begin: Alignment.topLeft,
+  //   end: Alignment.bottomRight,
+  // );
+
+
+
+   static const LinearGradient primaryGradient = LinearGradient(
+    colors: [Color(0xFF10B981), Color(0xFF10B981)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );

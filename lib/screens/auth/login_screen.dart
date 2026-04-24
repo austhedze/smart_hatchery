@@ -1,3 +1,6 @@
+
+
+
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
@@ -283,56 +286,10 @@ class _LoginScreenState extends State<LoginScreen>
   Widget _buildLogo(bool isDark) {
     return Column(
       children: [
-        Container(
+        Image.asset(
+          'assets/icons/icon.png',
           width: 84,
           height: 84,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF0D47A1), Color(0xFF1976D2), Color(0xFF42A5F5)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primary.withValues(alpha: isDark ? 0.4 : 0.25),
-                blurRadius: 28,
-                offset: const Offset(0, 10),
-                spreadRadius: -2,
-              ),
-              BoxShadow(
-                color: AppColors.primary.withValues(alpha: isDark ? 0.2 : 0.1),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              // Subtle inner glow
-              Container(
-                width: 84,
-                height: 84,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(24),
-                  gradient: LinearGradient(
-                    colors: [
-                      Colors.white.withValues(alpha: 0.15),
-                      Colors.white.withValues(alpha: 0.0),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                ),
-              ),
-              const Icon(
-                Icons.egg_outlined,
-                size: 40,
-                color: Colors.white,
-              ),
-            ],
-          ),
         )
             .animate()
             .scale(
@@ -388,7 +345,7 @@ class _LoginScreenState extends State<LoginScreen>
         color: isDark
             ? AppColors.darkCardBg
             : Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(30), // Updated to 30
         boxShadow: isDark
             ? null
             : [
@@ -459,11 +416,11 @@ class _LoginScreenState extends State<LoginScreen>
                 contentPadding:
                     const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(30), // Updated to 30
                   borderSide: BorderSide.none,
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(30), // Updated to 30
                   borderSide: BorderSide(
                     color: isDark
                         ? Colors.white.withValues(alpha: 0.04)
@@ -471,18 +428,18 @@ class _LoginScreenState extends State<LoginScreen>
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(30), // Updated to 30
                   borderSide: BorderSide(
                     color: AppColors.primary.withValues(alpha: 0.6),
                     width: 1.5,
                   ),
                 ),
                 errorBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(30), // Updated to 30
                   borderSide: const BorderSide(color: AppColors.danger),
                 ),
                 focusedErrorBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(30), // Updated to 30
                   borderSide:
                       const BorderSide(color: AppColors.danger, width: 1.5),
                 ),
@@ -576,11 +533,11 @@ class _LoginScreenState extends State<LoginScreen>
                 contentPadding:
                     const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(30), // Updated to 30
                   borderSide: BorderSide.none,
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(30), // Updated to 30
                   borderSide: BorderSide(
                     color: isDark
                         ? Colors.white.withValues(alpha: 0.04)
@@ -588,18 +545,18 @@ class _LoginScreenState extends State<LoginScreen>
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(30), // Updated to 30
                   borderSide: BorderSide(
                     color: AppColors.primary.withValues(alpha: 0.6),
                     width: 1.5,
                   ),
                 ),
                 errorBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(30), // Updated to 30
                   borderSide: const BorderSide(color: AppColors.danger),
                 ),
                 focusedErrorBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(30), // Updated to 30
                   borderSide:
                       const BorderSide(color: AppColors.danger, width: 1.5),
                 ),
@@ -608,7 +565,7 @@ class _LoginScreenState extends State<LoginScreen>
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              onFieldSubmitted: (_) => _login(),
+            //  onFieldSubmitted: (_) => _login(),
               validator: (v) {
                 if (v == null || v.isEmpty) return 'Password is required';
                 if (v.length < 6) return 'Minimum 6 characters';
@@ -633,7 +590,7 @@ class _LoginScreenState extends State<LoginScreen>
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
                 child: Text(
-                  _resetSent ? 'Reset email sent ✓' : 'Forgot Password?',
+                  _resetSent ? 'Reset email sent ' : 'Forgot Password?',
                   style: GoogleFonts.inter(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -656,23 +613,10 @@ class _LoginScreenState extends State<LoginScreen>
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(15),
-                  gradient: _loading
-                      ? LinearGradient(
-                          colors: [
-                            AppColors.primary.withValues(alpha: 0.6),
-                            AppColors.primaryLight.withValues(alpha: 0.6),
-                          ],
-                        )
-                      : const LinearGradient(
-                          colors: [
-                            Color(0xFF0D47A1),
-                            Color(0xFF1565C0),
-                            Color(0xFF1976D2),
-                          ],
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
-                        ),
+                  borderRadius: BorderRadius.circular(30), // Updated to 30
+                  color: _loading
+                        ? AppColors.primary.withValues(alpha: 0.6)
+                        : AppColors.primary, // Changed amber colors to primary
                   boxShadow: _loading
                       ? []
                       : [
@@ -692,7 +636,7 @@ class _LoginScreenState extends State<LoginScreen>
                     shadowColor: Colors.transparent,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15),
+                      borderRadius: BorderRadius.circular(30), // Updated to 30
                     ),
                     elevation: 0,
                   ),
@@ -759,7 +703,7 @@ class _LoginScreenState extends State<LoginScreen>
         ),
         GestureDetector(
           onTap: () {
-            HapticFeedback.selectionClick();
+           // HapticFeedback.selectionClick();
             Navigator.push(
               context,
               PageRouteBuilder(
@@ -792,3 +736,4 @@ class _LoginScreenState extends State<LoginScreen>
     ).animate(delay: 700.ms).fadeIn(duration: 400.ms);
   }
 }
+

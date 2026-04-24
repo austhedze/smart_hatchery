@@ -153,7 +153,7 @@ class SystemInfoCard extends StatelessWidget {
               _infoTile(
                 context,
                 icon: Icons.speed,
-                label: 'ESP32 Status',
+                label: 'Incubator Status',
                 value: status == 'online' ? 'Running' : 'Disconnected',
                 color: status == 'online'
                     ? AppColors.success

@@ -113,22 +113,22 @@ class _SettingsSheetState extends State<SettingsSheet> {
             const SizedBox(height: 16),
 
             // ── Incubation Day ──
-            _buildSliderTile(
-              context,
-              icon: Icons.calendar_today,
-              iconColor: AppColors.info,
-              label: 'Incubation Day',
-              value: 'Day $_incubationDay / 21',
-              slider: Slider(
-                value: _incubationDay.toDouble(),
-                min: 1,
-                max: 21,
-                divisions: 20,
-                activeColor: AppColors.info,
-                onChanged: (v) => setState(() => _incubationDay = v.round()),
-                onChangeEnd: (v) => _db.setIncubationDay(v.round()),
-              ),
-            ),
+            // _buildSliderTile(
+            //   context,
+            //   icon: Icons.calendar_today,
+            //   iconColor: AppColors.info,
+            //   label: 'Incubation Day',
+            //   value: 'Day $_incubationDay / 21',
+            //   slider: Slider(
+            //     value: _incubationDay.toDouble(),
+            //     min: 1,
+            //     max: 21,
+            //     divisions: 20,
+            //     activeColor: AppColors.info,
+            //     onChanged: (v) => setState(() => _incubationDay = v.round()),
+            //     onChangeEnd: (v) => _db.setIncubationDay(v.round()),
+            //   ),
+            // ),
 
             const SizedBox(height: 20),
 

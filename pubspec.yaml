@@ -40,18 +40,37 @@ dependencies:
 
   # UI & Charts
   google_fonts: ^6.2.1
-  fl_chart: ^0.70.2
+  fl_chart: ^0.68.0
   percent_indicator: ^4.2.3
   shimmer: ^3.0.0
   intl: ^0.19.0
   flutter_animate: ^4.5.2
   shared_preferences: ^2.5.4
+  flutter_launcher_icons: ^0.14.4
   smooth_transition: ^1.0.7
   page_transition: ^2.2.1
+  names_launcher: ^0.0.2
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/icons/icon.png"
+  min_sdk_android: 21 # android min sdk min:16, default 21
+  web:
+    generate: true
+    image_path: "path/to/image.png"
+    background_color: "#hexcode"
+    theme_color: "#hexcode"
+  windows:
+    generate: true
+    image_path: "path/to/image.png"
+    icon_size: 48 # min:48, max:256, default: 48
+  macos:
+    generate: true
+    image_path: "path/to/image.png"
 
   flutter_lints: ^5.0.0
 
@@ -68,6 +87,8 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/lotties/
+    - assets/icons/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
@@ -94,3 +115,10 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+names_launcher:
+  name: "Smart Hatchery"
+  platforms:
+    android:
+      enable: true
+    ios:
+      enable: true

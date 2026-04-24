@@ -28,7 +28,7 @@ class SensorGaugeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkCardBg : AppColors.cardBg,
         borderRadius: BorderRadius.circular(20),

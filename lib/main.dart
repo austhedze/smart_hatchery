@@ -6,6 +6,7 @@ import 'services/theme_provider.dart';
 import 'screens/splash_screen.dart';
 
 final themeProvider = ThemeProvider();
+//final themeProvider = ThemeProvider();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -49,8 +50,24 @@ class IoTIncubatorApp extends StatelessWidget {
           darkTheme: AppTheme.darkTheme,
           themeMode: themeProvider.themeMode,
           home: SplashScreen(themeProvider: themeProvider),
+       // home : OnboardingScreen(),
+       
         );
       },
     );
+  }
+}
+
+
+class AuthWrapper extends StatelessWidget {
+  const AuthWrapper({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // Return Splash Screen unconditionally!
+    // The Splash Screen handles the 3.5s delay AND checks Firebase Auth itself!
+    
+    // FIX: Use the global themeProvider instead of creating a new instance
+    return SplashScreen(themeProvider: themeProvider); 
   }
 }
