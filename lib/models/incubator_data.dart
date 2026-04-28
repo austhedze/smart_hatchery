@@ -61,13 +61,59 @@ class IncubatorData {
   }
 }
 
+// class IncubatorSettings {
+//   final double targetTemp;
+//   final double targetHumidity;
+//   final double tempTolerance;
+//   final double humidityTolerance;
+//   final bool eggTurning;
+//   final int incubationDay;
+
+//   IncubatorSettings({
+//     this.targetTemp = 37.5,
+//     this.targetHumidity = 55.0,
+//     this.tempTolerance = 0.5,
+//     this.humidityTolerance = 5.0,
+//     this.eggTurning = true,
+//     this.incubationDay = 1,
+//   });
+
+//   factory IncubatorSettings.fromMap(Map<dynamic, dynamic> map) {
+//     return IncubatorSettings(
+//       targetTemp: (map['targetTemp'] ?? 37.5).toDouble(),
+//       targetHumidity: (map['targetHumidity'] ?? 55.0).toDouble(),
+//       tempTolerance: (map['tempTolerance'] ?? 0.5).toDouble(),
+//       humidityTolerance: (map['humidityTolerance'] ?? 5.0).toDouble(),
+//       eggTurning: map['eggTurning'] ?? true,
+//       incubationDay: (map['incubationDay'] ?? 1).toInt(),
+//     );
+//   }
+// }
+
+// class HistoryEntry {
+//   final double temp;
+//   final double hum;
+//   final int? ts;
+
+//   HistoryEntry({required this.temp, required this.hum, this.ts});
+
+//   factory HistoryEntry.fromMap(Map<dynamic, dynamic> map) {
+//     return HistoryEntry(
+//       temp: (map['temp'] ?? 0).toDouble(),
+//       hum: (map['hum'] ?? 0).toDouble(),
+//       ts: map['ts'],
+//     );
+//   }
+// }
+
 class IncubatorSettings {
   final double targetTemp;
   final double targetHumidity;
   final double tempTolerance;
   final double humidityTolerance;
   final bool eggTurning;
-  final int incubationDay;
+  final int incubationDay; // You can keep this as a fallback if you want
+  final DateTime? startDate; // 🆕 ADDED: The real calendar start date
 
   IncubatorSettings({
     this.targetTemp = 37.5,
@@ -76,9 +122,16 @@ class IncubatorSettings {
     this.humidityTolerance = 5.0,
     this.eggTurning = true,
     this.incubationDay = 1,
+    this.startDate, // 🆕 ADDED
   });
 
   factory IncubatorSettings.fromMap(Map<dynamic, dynamic> map) {
+    // 🆕 ADDED: Safely convert the Firebase integer timestamp back to a DateTime object
+    DateTime? parsedStartDate;
+    if (map['startDate'] != null) {
+      parsedStartDate = DateTime.fromMillisecondsSinceEpoch(map['startDate'] as int);
+    }
+
     return IncubatorSettings(
       targetTemp: (map['targetTemp'] ?? 37.5).toDouble(),
       targetHumidity: (map['targetHumidity'] ?? 55.0).toDouble(),
@@ -86,10 +139,12 @@ class IncubatorSettings {
       humidityTolerance: (map['humidityTolerance'] ?? 5.0).toDouble(),
       eggTurning: map['eggTurning'] ?? true,
       incubationDay: (map['incubationDay'] ?? 1).toInt(),
+      startDate: parsedStartDate, // 🆕 ADDED
     );
   }
 }
 
+// Your HistoryEntry class stays exactly the same!
 class HistoryEntry {
   final double temp;
   final double hum;

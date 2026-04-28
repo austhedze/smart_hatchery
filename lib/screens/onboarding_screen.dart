@@ -203,7 +203,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   int _currentPage = 0;
 
 
-  static const Color ctaAmber = Color(0xFFF5A623);
+
   static const Color textLight = Color(0xFF6C757D);
 
   final List<Map<String, String>> _onboardingData = [

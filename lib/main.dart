@@ -1,9 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'theme/app_theme.dart';
 import 'services/theme_provider.dart';
 import 'screens/splash_screen.dart';
+import 'services/fcm_service.dart';
+
+import 'services/database_service.dart';
+
+@pragma('vm:entry-point')
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  await Firebase.initializeApp();
+}
 
 final themeProvider = ThemeProvider();
 //final themeProvider = ThemeProvider();
@@ -13,6 +22,13 @@ Future<void> main() async {
 
   // Initialize Firebase
   await Firebase.initializeApp();
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+  
+  // Initialize FCM Service
+  await FcmService().initialize();
+  
+  // Initialize Database Service globally so it listens for alerts regardless of active widgets
+  DatabaseService();
 
   // Set system UI overlay style
   SystemChrome.setSystemUIOverlayStyle(
@@ -44,6 +60,7 @@ class IoTIncubatorApp extends StatelessWidget {
       listenable: themeProvider,
       builder: (context, _) {
         return MaterialApp(
+          navigatorKey: FcmService.navigatorKey,
           title: 'IoT Incubator',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,

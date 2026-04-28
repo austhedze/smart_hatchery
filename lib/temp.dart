@@ -1,180 +1,456 @@
- import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:iot_appy/main.dart';
-import 'package:iot_appy/screens/auth/login_screen.dart';
-import 'package:iot_appy/screens/dashboard/wlelcome_screen.dart';
-import 'package:iot_appy/theme/app_colors.dart';
 
-class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key});
+
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import '../../theme/app_colors.dart';
+import '../../services/auth_service.dart';
+import '../../services/database_service.dart';
+import '../../services/theme_provider.dart';
+import '../../models/incubator_data.dart';
+import '../../widgets/sensor_gauge_card.dart';
+import '../../widgets/device_control_card.dart';
+import '../../widgets/incubation_progress_card.dart';
+import '../../widgets/history_chart_card.dart';
+import '../../widgets/system_info_card.dart';
+import '../../widgets/settings_sheet.dart';
+import '../settings/settings_screen.dart';
+import '../../services/fcm_service.dart';
+
+class DashboardScreen extends StatefulWidget {
+  final ThemeProvider themeProvider;
+
+  const DashboardScreen({super.key, required this.themeProvider});
 
   @override
-  State<OnboardingScreen> createState() => _OnboardingScreenState();
+  State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _OnboardingScreenState extends State<OnboardingScreen> {
-  final PageController _pageController = PageController();
-  int _currentPage = 0;
+class _DashboardScreenState extends State<DashboardScreen> {
+  final AuthService _auth = AuthService();
+  final DatabaseService _db = DatabaseService();
 
-  final List<Map<String, String>> _onboardingData = [
-    {
-      'title': 'Power On Incubator',
-      'desc': 'Ensure the incubator is connected to a stable power source.',
-      'image': 'assets/images/power.png'
-    },
-    {
-      'title': 'Verify Device Connection',
-      'desc': 'Make sure the sensor/controller is connected and responding.',
-      'image': 'assets/images/verify.png'
-    },
-    {
-      'title': 'Start Monitoring',
-      'desc': 'Begin tracking real-time temperature and humidity conditions.',
-      'image': 'assets/images/monitor2.png'
-    },
-  
-  ];
+  IncubatorData _sensorData = IncubatorData();
+  IncubatorSettings _settings = IncubatorSettings();
+  List<HistoryEntry> _history = [];
+  String _status = 'offline';
 
-  void _completeOnboarding() {
-    Navigator.pushReplacement(
+  late StreamSubscription _sensorSub;
+  late StreamSubscription _settingsSub;
+  late StreamSubscription _statusSub;
+  late StreamSubscription _historySub;
+
+  @override
+  void initState() {
+    super.initState();
+    FcmService().initialize();
+    _listenToStreams();
+  }
+
+  void _listenToStreams() {
+    _sensorSub = _db.sensorDataStream.listen((data) {
+      if (mounted) {
+        setState(() => _sensorData = data);
+        // Notice: The FcmService call is completely gone!
+        // The Render server handles the alerts now.
+      }
+    });
+
+    _settingsSub = _db.settingsStream.listen((settings) {
+      if (mounted) setState(() => _settings = settings);
+    });
+
+    _statusSub = _db.statusStream.listen((status) {
+      if (mounted) setState(() => _status = status);
+    });
+
+    _historySub = _db.historyStream.listen((history) {
+      if (mounted) setState(() => _history = history);
+    });
+  }
+
+  @override
+  void dispose() {
+    _sensorSub.cancel();
+    _settingsSub.cancel();
+    _statusSub.cancel();
+    _historySub.cancel();
+    super.dispose();
+  }
+
+  void _openAppSettings() {
+    Navigator.push(
       context,
-    //  MaterialPageRoute(builder: (context) => LoginScreen(themeProvider: themeProvider)),
-    MaterialPageRoute(builder: (context) => const WelcomeScreen()),
+      PageRouteBuilder(
+        pageBuilder: (_, __, ___) =>
+            SettingsScreen(themeProvider: widget.themeProvider),
+        transitionsBuilder: (_, animation, __, child) {
+          return SlideTransition(
+            position: Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero)
+                .animate(
+                  CurvedAnimation(
+                    parent: animation,
+                    curve: Curves.easeOutCubic,
+                  ),
+                ),
+            child: child,
+          );
+        },
+        transitionDuration: const Duration(milliseconds: 300),
+      ),
     );
+  }
+
+  void _openSettings() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => SettingsSheet(settings: _settings),
+    );
+  }
+
+  String get _greeting {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good Morning';
+    if (hour < 17) return 'Good Afternoon';
+    return 'Good Evening';
+  }
+
+  String get _userName {
+    final name = _auth.currentUser?.displayName;
+    if (name != null && name.isNotEmpty) return name.split(' ').first;
+    return 'User';
   }
 
   @override
   Widget build(BuildContext context) {
-    // final isDark = Theme.of(context).brightness == Brightness.dark;
-       return AnnotatedRegion<SystemUiOverlayStyle>(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
-        systemNavigationBarColor:  Colors.white.withValues(alpha: 0.98),
-        systemNavigationBarIconBrightness: Brightness.light ,
-        systemStatusBarContrastEnforced: true,
-        statusBarColor: Colors.white,
-        statusBarBrightness:  Brightness.light,
-        statusBarIconBrightness: Brightness.dark,
+        systemNavigationBarColor: isDark
+            ? AppColors.darkBackground
+            : Colors.white,
+        systemNavigationBarIconBrightness: isDark
+            ? Brightness.light
+            : Brightness.dark,
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: isDark
+            ? AppColors.darkBackground
+            : AppColors.background,
         body: SafeArea(
-          child: Column(
-            children: [
-              // Top Bar with Skip Button
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: _completeOnboarding,
-                      child: const Text('Skip', style: TextStyle(color: AppColors.brandColor, fontSize: 15, fontWeight: FontWeight.w600)),
-                    ),
-                  ],
-                ),
+          child: RefreshIndicator(
+            color: AppColors.primary,
+            onRefresh: () async {
+              // Force re-listen
+              _sensorSub.cancel();
+              _settingsSub.cancel();
+              _statusSub.cancel();
+              _historySub.cancel();
+              _listenToStreams();
+              await Future.delayed(const Duration(milliseconds: 500));
+            },
+            child: CustomScrollView(
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
               ),
-              
-              // Page View
-              Expanded(
-                child: PageView.builder(
-                  controller: _pageController,
-                  onPageChanged: (index) => setState(() => _currentPage = index),
-                  itemCount: _onboardingData.length,
-                  itemBuilder: (context, index) {
-                    return Padding(
-                      padding: const EdgeInsets.all(40.0),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          // Custom Slide Animation for Image
-                          AnimatedContainer(
-                            duration: const Duration(milliseconds: 500),
-                            curve: Curves.easeOutQuart,
-                            height: 280,
-                            margin: EdgeInsets.only(top: _currentPage == index ? 0 : 40),
-                            child: Image.asset(
-                              _onboardingData[index]['image']!,
-                              fit: BoxFit.contain,
-                            ),
+              slivers: [
+                // ── App Bar ──
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '$_greeting 👋',
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.bodyMedium?.copyWith(fontSize: 13),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                _userName,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headlineMedium
+                                    ?.copyWith(fontWeight: FontWeight.w700),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 48),
-                          Text(
-                            _onboardingData[index]['title']!,
-                            textAlign: TextAlign.center,
-                            style:  GoogleFonts.inter(fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.brandColor, letterSpacing: -0.5),
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            _onboardingData[index]['desc']!,
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.inter(fontSize: 15, color: const Color.fromARGB(255, 100, 100, 100), height: 1.5),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                        ),
+                        _iconButton(
+                          icon: Icons.tune_rounded,
+                          onTap: _openSettings,
+                        ),
+                        const SizedBox(width: 10),
+                        _iconButton(
+                          icon: Icons.settings_rounded,
+                          onTap: _openAppSettings,
+                        ),
+                      ],
+                    ).animate().fadeIn(duration: 400.ms),
+                  ),
                 ),
-              ),
 
-              // Bottom Controls
-              Padding(
-                padding: const EdgeInsets.all(24.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    // Animated Dots Indicator
-                    Row(
-                      children: List.generate(
-                        _onboardingData.length,
-                        (index) => AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
-                          margin: const EdgeInsets.only(right: 6),
-                          height: 8,
-                          width: _currentPage == index ? 24 : 8,
-                          decoration: BoxDecoration(
-                            color: _currentPage == index ? AppColors.brandColor : const Color.fromARGB(255, 200, 200, 200), 
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                        ),
-                      ),
-                    ),
-                    
-                    // Next / Get Started Button
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 300),
-                      width: _currentPage == _onboardingData.length - 1 ? 140 : 60,
-                      height: 60,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          if (_currentPage == _onboardingData.length - 1) {
-                            _completeOnboarding();
-                          } else {
-                            _pageController.nextPage(
-                              duration: const Duration(milliseconds: 500),
-                              curve: Curves.easeOutQuart,
-                            );
-                          }
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.ctaAmber,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                          padding: EdgeInsets.zero,
-                          elevation: 0,
-                        ),
-                        child: _currentPage == _onboardingData.length - 1
-                            ? const Text('Get Started', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700))
-                            : const Icon(Icons.arrow_forward_ios, color: Colors.white, size: 20),
-                      ),
-                    ),
-                  ],
+                // ── Status Banner ──
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                    child: _buildStatusBanner()
+                        .animate(delay: 100.ms)
+                        .fadeIn(duration: 400.ms)
+                        .slideY(begin: 0.1, end: 0),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-            ],
+
+                // ── Sensor Gauges ──
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                    child:
+                        Row(
+                              children: [
+                                Expanded(
+                                  child: SensorGaugeCard(
+                                    title: 'Temperature',
+                                    value: _sensorData.temperature
+                                        .toStringAsFixed(1),
+                                    unit: '°C',
+                                    percent: (_sensorData.temperature / 50),
+                                    target: _settings.targetTemp,
+                                    icon: Icons.thermostat,
+                                    gradient: AppColors.warmGradient,
+                                    progressColor: _getTempColor(),
+                                  ),
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: SensorGaugeCard(
+                                    title: 'Humidity',
+                                    value: _sensorData.humidity.toStringAsFixed(
+                                      1,
+                                    ),
+                                    unit: '%',
+                                    percent: (_sensorData.humidity / 100),
+                                    target: _settings.targetHumidity,
+                                    icon: Icons.water_drop,
+                                    gradient: AppColors.humidityGradient,
+                                    progressColor: _getHumidityColor(),
+                                  ),
+                                ),
+                              ],
+                            )
+                            .animate(delay: 200.ms)
+                            .fadeIn(duration: 400.ms)
+                            .slideY(begin: 0.1, end: 0),
+                  ),
+                ),
+
+                // ── Incubation Progress ──
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+                    child:
+                        IncubationProgressCard(
+                              startDate: _settings
+                                  .startDate, // Pass the new DateTime object here
+                              eggTurnCount: _sensorData.eggTurnCount,
+                              eggTurningEnabled: _settings.eggTurning,
+                              upTime: _sensorData.uptime,
+                            )
+                            .animate(delay: 300.ms)
+                            .fadeIn(duration: 400.ms)
+                            .slideY(begin: 0.1, end: 0),
+                  ),
+                ),
+
+                // ── Device Status Header ──
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 22, 20, 10),
+                    child: Text(
+                      'Device Status',
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ).animate(delay: 400.ms).fadeIn(duration: 400.ms),
+                  ),
+                ),
+
+                // ── Device Control Cards ──
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Column(
+                      children: [
+                        DeviceControlCard(
+                              title: 'Heater (Bulb)',
+                              subtitle: _sensorData.heaterOn
+                                  ? 'Warming up eggs'
+                                  : 'Standby',
+                              icon: Icons.whatshot,
+                              isOn: _sensorData.heaterOn,
+                              activeColor: const Color(0xFFFF6B35),
+                            )
+                            .animate(delay: 450.ms)
+                            .fadeIn(duration: 400.ms)
+                            .slideX(begin: -0.05, end: 0),
+                        const SizedBox(height: 10),
+                        DeviceControlCard(
+                              title: 'Cooling Fan',
+                              subtitle: _sensorData.fanOn
+                                  ? 'Active cooling'
+                                  : 'Idle',
+                              icon: Icons.air,
+                              isOn: _sensorData.fanOn,
+                              activeColor: AppColors.info,
+                            )
+                            .animate(delay: 500.ms)
+                            .fadeIn(duration: 400.ms)
+                            .slideX(begin: -0.05, end: 0),
+                        const SizedBox(height: 10),
+                        DeviceControlCard(
+                              title: 'Atomizer (Humidifier)',
+                              subtitle: _sensorData.atomizerOn
+                                  ? 'Increasing humidity'
+                                  : 'Idle',
+                              icon: Icons.opacity,
+                              isOn: _sensorData.atomizerOn,
+                              activeColor: AppColors.accent,
+                            )
+                            .animate(delay: 550.ms)
+                            .fadeIn(duration: 400.ms)
+                            .slideX(begin: -0.05, end: 0),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // ── System Info ──
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 30),
+                    child:
+                        SystemInfoCard(
+                              uptime: _sensorData.uptime,
+                              wifiRSSI: _sensorData.wifiRSSI,
+                              freeHeap: _sensorData.freeHeap,
+                              status: _status,
+                            )
+                            .animate(delay: 700.ms)
+                            .fadeIn(duration: 400.ms)
+                            .slideY(begin: 0.1, end: 0),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
+  }
+
+  Widget _buildStatusBanner() {
+    final isOnline = _status == 'online';
+    final tempOk =
+        (_sensorData.temperature - _settings.targetTemp).abs() <=
+        _settings.tempTolerance + 0.5;
+    final humOk =
+        (_sensorData.humidity - _settings.targetHumidity).abs() <=
+        _settings.humidityTolerance + 5;
+
+    String message;
+    Color bannerColor;
+    IconData bannerIcon;
+
+    if (!isOnline) {
+      message =
+          'Incubator is offline. Check your WIFI connection to Incubator.';
+      bannerColor = AppColors.danger;
+      bannerIcon = Icons.cloud_off;
+    } else if (!tempOk || !humOk) {
+      message = 'Parameters outside optimal range. Auto-adjusting...';
+      bannerColor = AppColors.warning;
+      bannerIcon = Icons.warning_amber_rounded;
+    } else {
+      message = 'All systems nominal. Incubation running smoothly.';
+      bannerColor = AppColors.success;
+      bannerIcon = Icons.check_circle_outline;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: bannerColor.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: bannerColor.withValues(alpha: 0.2)),
+      ),
+      child: Row(
+        children: [
+          Icon(bannerIcon, color: bannerColor, size: 22),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              message,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: bannerColor,
+                height: 1.3,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _iconButton({
+    required IconData icon,
+    required VoidCallback onTap,
+    Color? color,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final effectiveColor =
+        color ?? (isDark ? AppColors.success : AppColors.primary);
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: isDark
+              ? AppColors.darkCardBg
+              : effectiveColor.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(13),
+          border: isDark
+              ? Border.all(color: Colors.white.withValues(alpha: 0.06))
+              : null,
+        ),
+        child: Icon(icon, color: effectiveColor, size: 20),
+      ),
+    );
+  }
+
+  Color _getTempColor() {
+    final diff = (_sensorData.temperature - _settings.targetTemp).abs();
+    if (diff <= _settings.tempTolerance) return AppColors.success;
+    if (diff <= _settings.tempTolerance * 2) return AppColors.warning;
+    return AppColors.danger;
+  }
+
+  Color _getHumidityColor() {
+    final diff = (_sensorData.humidity - _settings.targetHumidity).abs();
+    if (diff <= _settings.humidityTolerance) return AppColors.success;
+    if (diff <= _settings.humidityTolerance * 2) return AppColors.warning;
+    return AppColors.danger;
   }
 }
